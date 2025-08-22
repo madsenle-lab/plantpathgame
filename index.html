@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signs vs. Symptoms — Plant Pathology Practice (OSU)</title>
+  <style>
+    :root{
+      --beaver:#D73F09; --black:#000000; --white:#FFFFFF; --pine:#4A773C; --hightide:#00859B; --luminance:#FFB500;
+      --bg:#fafafa; --card:#fff; --text:#1b1b1b; --muted:#4a4a4a; --ok:#2f7d32; --bad:#b00020; --info:#005a70;
+      --ring:#D73F09; --soft:#f5f7f9;
+    }
+    html,body{margin:0; padding:0; background:var(--bg); color:var(--text); font-family: system-ui,-apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"}
+    .wrap{max-width:980px; margin:0 auto; padding:1.25rem}
+    header{background:linear-gradient(135deg, #fff, #fff7f3); border-bottom:1px solid #f0e8e5}
+    h1{font-size:clamp(1.5rem, 2.2vw + 1rem, 2.2rem); margin:.2rem 0 .2rem}
+    p{line-height:1.6}
+    .card{background:var(--card); border:1px solid #ececec; border-radius:16px; padding:1.25rem 1.25rem; box-shadow:0 1px 12px rgba(0,0,0,.04);}
+    .section-gap{margin-top:1.25rem}
+    .controls{display:flex; flex-wrap:wrap; gap:.6rem; align-items:center}
+    .controls.right{justify-content:flex-end}
+    button{background:var(--beaver); color:#fff; border:none; border-radius:12px; padding:.75rem 1rem; font-weight:700; font-size:1.05rem; cursor:pointer}
+    button:hover{filter:brightness(1.04)}
+    button.secondary{background:var(--black)}
+    button.ghost{background:#fff; color:var(--beaver); border:2px solid var(--beaver)}
+    button.primary{background:var(--beaver); color:#fff; border:none}
+    button.warn{background:var(--bad)}
+    button:focus{outline:3px solid var(--ring); outline-offset:2px}
+
+    .stack{display:flex; flex-direction:column; gap:1rem}
+    .obs-list{display:flex; flex-direction:column; gap:.85rem}
+    .item{background:#fff; border:1px solid #e8eaec; border-radius:14px; padding:1rem; box-shadow:0 1px 8px rgba(0,0,0,.03);}
+    .row{display:grid; grid-template-columns: 1fr 240px; gap:1rem; align-items:center}
+    .label{font-size:1rem}
+    .btnrow{display:flex; gap:.5rem; justify-content:stretch}
+    .btnrow button{flex:1; font-size:1.05rem}
+    .sr-only{position:absolute !important; height:1px; width:1px; overflow:hidden; clip:rect(1px,1px,1px,1px); white-space:nowrap}
+
+    .bins{display:grid; grid-template-columns: 1fr 1fr; gap:1rem}
+    @media (max-width: 720px){ .row{grid-template-columns:1fr} .bins{grid-template-columns:1fr} }
+
+    .bin{min-height:140px; padding:1rem; border-radius:14px; background:#fbfbfb; border:2px dashed #e1e6e4}
+    .bin h3{margin:.2rem 0 .7rem; font-size:1.05rem; color:#374151}
+
+    .pill{display:inline-block; padding:.2rem .55rem; border-radius:999px; font-weight:800; font-size:.78rem}
+    .pill.sign{background:#ffe9e1; color:var(--beaver); border:1px solid #ffd2c0}
+    .pill.symptom{background:#e9f5ee; color:var(--pine); border:1px solid #cfe6d8}
+
+    .hint{font-size:.95rem; color:#243b45; background:#edf8fb; border:1px solid #d3edf4; padding:.55rem .7rem; border-radius:10px}
+
+    .score{font-weight:800}
+    .toast{min-height:1.2rem; font-weight:700; margin-bottom:0.9rem}
+
+    .mark{display:inline-flex; align-items:center; gap:.35rem; font-weight:800}
+    .mark.ok{color:var(--ok)}
+    .mark.bad{color:var(--bad)}
+    .flash-ok{box-shadow:0 0 0 3px rgba(39,103,73,.18), 0 6px 20px rgba(39,103,73,.15)}
+    .flash-bad{box-shadow:0 0 0 3px rgba(176,0,32,.18), 0 6px 20px rgba(176,0,32,.15)}
+
+    .footer{font-size:.92rem; color:#475569}
+    .kbd{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; background:#f1f5f9; border:1px solid #e2e8f0; padding:.1rem .35rem; border-radius:6px}
+    .muted{color: var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Signs vs. Symptoms — Plant Pathology Practice</h1>
+      <p class="muted">Practice classifying observations from plant problems. <strong>Signs</strong> = evidence of a pathogen. <strong>Symptoms</strong> = plant responses to harm. Built for Extension Master Gardener training (Canvas-ready).</p>
+    </div>
+  </header>
+
+  <main class="wrap stack">
+    <section class="card" aria-labelledby="instructions-h">
+      <h2 id="instructions-h">How to play</h2>
+      <ol>
+        <li>Read each card in the <strong>Observation List</strong>.</li>
+        <li>Choose <span class="pill sign">Sign</span> or <span class="pill symptom">Symptom</span> using the buttons aligned to the right of each card, or press <span class="kbd">S</span> / <span class="kbd">Y</span> when the card is focused.</li>
+        <li>Instant feedback confirms your choice and moves the card into the matching bin below.</li>
+        <li>When you’re finished, click <strong>Copy Summary</strong> to paste your results into Canvas.</li>
+      </ol>
+      <p class="hint"><strong>Tip:</strong> If it’s part of the pathogen you could touch (mycelium, spores, ooze), it’s a <strong>sign</strong>. If it’s the plant’s reaction (chlorosis, wilting, cankers), it’s a <strong>symptom</strong>.</p>
+    </section>
+
+    <section class="card" aria-labelledby="options-h">
+      <h2 id="options-h">Game options</h2>
+      <div class="controls">
+        <label for="mode"><strong>Mode:</strong></label>
+        <select id="mode" aria-label="Game mode">
+          <option value="practice">Practice (10 random cards)</option>
+          <option value="quiz">Quiz (12 fixed cards)</option>
+        </select>
+        <label for="difficulty"><strong>Difficulty:</strong></label>
+        <select id="difficulty" aria-label="Difficulty">
+          <option value="mixed">Mixed</option>
+          <option value="intro">Introductory</option>
+          <option value="advanced">Advanced</option>
+        </select>
+        <button id="startBtn" class="primary">Start / Reset</button>
+        <span class="score" aria-live="polite" aria-atomic="true" style="margin-left:auto">Score: <span id="score">0</span>/<span id="total">0</span></span>
+      </div>
+      <p class="muted"><em>Accessibility: navigate with <span class="kbd">Tab</span>, select with <span class="kbd">Enter</span>, then press <span class="kbd">S</span> for Sign or <span class="kbd">Y</span> for Symptom. Press <span class="kbd">R</span> to reset.</em></p>
+    </section>
+
+    <section class="card" aria-labelledby="obs-h">
+      <h2 id="obs-h">Observation List</h2>
+      <div id="toast" class="toast" aria-live="polite"></div>
+      <div id="pile" class="obs-list" aria-live="polite"></div>
+      <div class="controls section-gap right">
+        <button id="copySummary" class="ghost">Copy Summary</button>
+        <button id="reset" class="primary">Reset Round</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="bins-h">
+      <h2 id="bins-h">Observations by category</h2>
+      <div class="bins">
+        <div id="bin-sign" class="bin" aria-label="Correct area for Signs">
+          <h3>Bin: <span class="pill sign">Signs</span></h3>
+          <div class="dropzone"></div>
+        </div>
+        <div id="bin-symptom" class="bin" aria-label="Correct area for Symptoms">
+          <h3>Bin: <span class="pill symptom">Symptoms</span></h3>
+          <div class="dropzone"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="debrief-h">
+      <h2 id="debrief-h">Debrief prompts (optional)</h2>
+      <ul>
+        <li>Which symptom could be caused by multiple agents? How would you narrow it down?</li>
+        <li>Pick one sign. Where in the disease triangle could you intervene to prevent it next season?</li>
+        <li>Which observations would you verify with a hand lens, lab test, or additional field checks?</li>
+      </ul>
+      <p class="footer"><strong>Instructor note:</strong> Runs fully client-side. To capture participation, have learners click Copy Summary and paste into Canvas or submit a screenshot.</p>
+    </section>
+  </main>
+
+  <script>
+  const BANK = [
+    {text:"White, powdery growth on leaf surface (powdery mildew)", type:"sign", level:"intro", rationale:"Fungal mycelium and conidia visible on the plant are parts of the pathogen itself."},
+    {text:"Rust-colored pustules that release orange spores", type:"sign", level:"intro", rationale:"Urediniospores are pathogen structures you can smear on a finger."},
+    {text:"Shelf-like conks (brackets) on a trunk", type:"sign", level:"intro", rationale:"Fruiting bodies of wood-decay fungi = direct pathogen evidence."},
+    {text:"Bacterial ooze exuding from a canker", type:"sign", level:"intro", rationale:"Sticky exudate of bacteria is the pathogen leaving tissue."},
+    {text:"Cottony growth with black pepper-like sclerotia on stem", type:"sign", level:"intro", rationale:"Mycelium and sclerotia are pathogen structures (e.g., Sclerotinia)."},
+    {text:"Sticky, translucent ‘streaming’ from cut stem under microscope", type:"sign", level:"advanced", rationale:"Bacterial streaming is direct observation of pathogen cells (lab sign)."},
+    {text:"General yellowing (chlorosis) between veins", type:"symptom", level:"intro", rationale:"Color change is a plant response; not a pathogen structure."},
+    {text:"Sudden loss of turgor in hottest part of day (wilting)", type:"symptom", level:"intro", rationale:"Wilting is a physiological response to impaired water transport or loss."},
+    {text:"Brown, sunken area on stem (canker)", type:"symptom", level:"intro", rationale:"Canker is dead, collapsed plant tissue—response to infection or injury."},
+    {text:"Stunted overall growth compared to healthy plants", type:"symptom", level:"intro", rationale:"Stunting is a growth response and can have many causes."},
+    {text:"Mosaic or mottled light/dark green pattern on leaves", type:"symptom", level:"intro", rationale:"Color mosaic is a plant response (common with some viruses)."},
+    {text:"Rapid blighting and collapse of foliage", type:"symptom", level:"intro", rationale:"Blight describes the plant’s tissue death pattern, not a structure."},
+    {text:"Black spore masses inside smutted seed heads", type:"sign", level:"advanced", rationale:"The sooty masses are fungal spores—pathogen structures."},
+    {text:"Tumor-like swelling at crown or roots (gall)", type:"symptom", level:"advanced", rationale:"Gall is plant tissue overgrowth often induced by pathogens; still a plant response."},
+    {text:"Tiny, lemon-shaped cysts on roots (nematode cysts)", type:"sign", level:"advanced", rationale:"Cysts are the bodies/eggs of the nematode (the pathogen)."},
+    {text:"Black mildew-like coating on leaves that wipes off (sooty mold)", type:"sign", level:"advanced", rationale:"Sooty mold hyphae/spores are fungi on honeydew—pathogen structures (though often saprophytic)."},
+    {text:"Water-soaked lesions with yellow halo on leaves", type:"symptom", level:"advanced", rationale:"Lesions and halos are plant tissue responses to infection."},
+    {text:"White downy growth on leaf undersides with yellowing above", type:"sign", level:"advanced", rationale:"Downy mildew sporulation is pathogen tissue; yellowing above is the symptom."},
+    {text:"Gray, fuzzy mold on blossoms or fruit (gray mold)", type:"sign", level:"intro", rationale:"Sporulating fungal mycelium and conidia of Botrytis are visible—pathogen structures."},
+    {text:"Orange, gelatinous 'spore horns' protruding from juniper galls after rain", type:"sign", level:"advanced", rationale:"Rust fungus telial spore masses (Gymnosporangium) are pathogen tissues."},
+    {text:"Tiny black dots (pycnidia) scattered within tan leaf spots", type:"sign", level:"advanced", rationale:"Pycnidia are fungal fruiting bodies—direct evidence of the pathogen."},
+    {text:"White fan-like mycelium and dark 'shoe-lace' rhizomorphs under bark at the crown", type:"sign", level:"advanced", rationale:"Armillaria mycelial fans and rhizomorphs are pathogen tissues."},
+    {text:"Black, embedded specks (perithecia) on the surface of a canker", type:"sign", level:"advanced", rationale:"Perithecia are sexual fruiting bodies of ascomycete fungi—pathogen structures."},
+    {text:"Leaf curling and puckering on newest growth", type:"symptom", level:"intro", rationale:"Distortion is a plant tissue response (various causes, e.g., virus or herbicide)."},
+    {text:"Target-like concentric rings within a brown leaf spot", type:"symptom", level:"intro", rationale:"Concentric necrotic zones are a pattern of plant tissue death (symptom)."},
+    {text:"V-shaped browning starting at leaf tips and moving along veins", type:"symptom", level:"advanced", rationale:"Patterned necrosis is a plant response (e.g., scorch or deficiency), not a structure."},
+    {text:"Seedlings collapsing at the soil line (damping-off)", type:"symptom", level:"intro", rationale:"Collapse and rot are plant responses to infection near the crown."},
+    {text:"'Witches' broom' — dense cluster of short shoots from one point", type:"symptom", level:"advanced", rationale:"Abnormal shoot proliferation is a plant growth response induced by pathogens."}
+  ];
+
+  let round = [];
+  let score = 0; let total = 0; let placed = 0;
+  let history = [];
+
+  const els = {
+    pile: document.getElementById('pile'),
+    binSign: document.querySelector('#bin-sign .dropzone'),
+    binSymptom: document.querySelector('#bin-symptom .dropzone'),
+    toast: document.getElementById('toast'),
+    score: document.getElementById('score'),
+    total: document.getElementById('total'),
+    startBtn: document.getElementById('startBtn'),
+    mode: document.getElementById('mode'),
+    difficulty: document.getElementById('difficulty'),
+    copySummary: document.getElementById('copySummary'),
+    reset: document.getElementById('reset')
+  };
+
+  function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+
+  function chooseRound(){
+    const mode = els.mode.value;
+    const diff = els.difficulty.value;
+    let pool = BANK.filter(x => diff==='mixed' ? true : x.level===diff);
+    if(mode==='quiz'){
+      const quiz = [];
+      const signs = pool.filter(x=>x.type==='sign');
+      const symptoms = pool.filter(x=>x.type==='symptom');
+      quiz.push(...signs.slice(0,6), ...symptoms.slice(0,6));
+      return quiz.slice(0,12);
+    } else {
+      const signs = shuffle(pool.filter(x=>x.type==='sign')).slice(0,6);
+      const symptoms = shuffle(pool.filter(x=>x.type==='symptom')).slice(0,6);
+      return shuffle([...signs, ...symptoms]).slice(0,10);
+    }
+  }
+
+  function render(){
+    els.pile.innerHTML = '';
+    els.binSign.innerHTML = '';
+    els.binSymptom.innerHTML = '';
+
+    round.forEach((card, idx)=>{
+      const item = document.createElement('div');
+      item.className = 'item';
+      item.id = 'card-'+idx;
+      item.tabIndex = 0;
+      item.setAttribute('role','group');
+      item.setAttribute('aria-label', card.text + ' — choose sign or symptom');
+
+      const row = document.createElement('div'); row.className='row';
+      const label = document.createElement('div'); label.className='label'; label.textContent = card.text;
+
+      const btnrow = document.createElement('div'); btnrow.className = 'btnrow';
+      const bSign = document.createElement('button'); bSign.textContent='Sign'; bSign.className='ghost'; bSign.addEventListener('click', ()=>classify(idx,'sign'));
+      const bSym = document.createElement('button'); bSym.textContent='Symptom'; bSym.className='ghost'; bSym.addEventListener('click', ()=>classify(idx,'symptom'));
+
+      item.addEventListener('keydown', (e)=>{
+        const k = e.key.toLowerCase();
+        if(k==='s'){ classify(idx,'sign'); }
+        if(k==='y'){ classify(idx,'symptom'); }
+      });
+
+      btnrow.append(bSign, bSym);
+      row.append(label, btnrow);
+      item.append(row);
+      els.pile.appendChild(item);
+    });
+
+    els.score.textContent = score;
+    els.total.textContent = total;
+  }
+
+  function flash(el, ok){
+    const cls = ok ? 'flash-ok' : 'flash-bad';
+    el.classList.remove('flash-ok','flash-bad');
+    void el.offsetWidth;
+    el.classList.add(cls);
+    setTimeout(()=>el.classList.remove(cls), 900);
+  }
+
+  function classify(idx, userLabel){
+    const card = round[idx];
+    if(!card || card.placed) { announce('That card is already placed.',''); return; }
+    const correct = card.type;
+    const isCorrect = correct===userLabel;
+    card.placed = true;
+
+    const cardEl = document.getElementById('card-'+idx);
+    if(cardEl){
+      const mark = document.createElement('div'); mark.className='mark ' + (isCorrect?'ok':'bad');
+      mark.textContent = isCorrect ? '✅ Correct — ' + correct.toUpperCase() : '❌ Not quite — it is a ' + correct.toUpperCase();
+      const why = document.createElement('div'); why.className='rationale'; why.textContent = 'Why: ' + card.rationale;
+      cardEl.append(mark, why);
+      flash(cardEl, isCorrect);
+
+      const clone = cardEl.cloneNode(true);
+      clone.querySelectorAll('button').forEach(b=>b.remove());
+      (correct==='sign' ? els.binSign : els.binSymptom).appendChild(clone);
+      cardEl.querySelectorAll('button').forEach(b=>b.disabled = true);
+      cardEl.style.opacity = .6;
+    }
+
+    placed++;
+    if(isCorrect) score++;
+    els.score.textContent = score;
+
+    history.push({text: card.text, correctLabel: correct, userLabel, isCorrect, rationale: card.rationale});
+
+    announce((isCorrect? 'Correct! ':'Not quite. ') + 'That was a ' + correct.toUpperCase() + '.', isCorrect? 'correct':'incorrect');
+
+    if(placed===total){
+      announce('Round complete! You scored ' + score + ' / ' + total + '.', 'correct');
+    }
+  }
+
+  function announce(msg, cls){
+    const t = els.toast;
+    t.textContent = '';
+    t.className = 'toast';
+    if(msg){ t.textContent = msg; if(cls) t.classList.add(cls); }
+  }
+
+  function start(){
+    score = 0; placed = 0; history = [];
+    round = chooseRound();
+    total = round.length;
+    round.forEach(r=>{delete r.placed});
+    render();
+    announce('New round ready. Choose sign or symptom for each observation.','');
+  }
+
+  function copySummary(){
+    const correctCount = history.filter(h=>h.isCorrect).length;
+    const header = 'Signs vs. Symptoms — Practice Summary\n' +
+                   'Score: ' + correctCount + ' / ' + history.length + '\n';
+    const body = history.map((h,i)=>(
+      (i+1) + '. ' + h.text + '\n' +
+      '   You: ' + h.userLabel + ' | Correct: ' + h.correctLabel + '\n' +
+      '   Why: ' + h.rationale
+    )).join('\n\n');
+    const text = header + '\n' + body + '\n\n— Generated in Canvas activity';
+    navigator.clipboard.writeText(text).then(()=>{
+      announce('Summary copied. Paste into Canvas to submit.', 'correct');
+    }).catch(()=>{
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      announce('Summary copied. Paste into Canvas to submit.', 'correct');
+    });
+  }
+
+  els.startBtn.addEventListener('click', start);
+  els.reset.addEventListener('click', start);
+  els.copySummary.addEventListener('click', copySummary);
+  document.addEventListener('keydown', (e)=>{ if(e.key.toLowerCase()==='r') start(); });
+  start();
+  </script>
+</body>
+</html>
